@@ -1,0 +1,702 @@
+/**
+ * polish-v2.css — lapisan penyempurnaan tampilan mobile-app.
+ *
+ * Tidak mengganti absenku.css, hanya menumpuk di atasnya lewat spesifisitas
+ * dan `!important` pada hal yang harus menang (topbar glass, tabbar pill,
+ * login hero, kartu berkedalaman, tombol bergradasi). Aman dipakai untuk
+ * admin, staff, dan karyawan — semua class lama tetap berlaku.
+ */
+
+/* ==========================================================================
+   1. Token tambahan
+   ========================================================================== */
+:root {
+  --g-utama-1: #5840ef;
+  --g-utama-2: #8b5cf6;
+  --g-aksen-1: #e46dce;
+  --g-aksen-2: #f0a6d6;
+  --g-hadir-1: #16c47f;
+  --g-hadir-2: #0fae6e;
+  --g-hadir-3: #0e9f60;
+
+  --glass-bg:     rgba(255, 255, 255, .72);
+  --glass-border: rgba(255, 255, 255, .55);
+  --glass-blur:   saturate(1.6) blur(18px);
+
+  --shadow-float: 0 10px 30px -8px rgba(26, 29, 46, .18),
+                  0 4px 12px -4px rgba(26, 29, 46, .10);
+  --shadow-card:  0 6px 20px -6px rgba(26, 29, 46, .14),
+                  0 2px 6px -2px rgba(26, 29, 46, .06);
+  --shadow-pop:   0 18px 50px -12px rgba(26, 29, 46, .28);
+
+  --radius-xl: 22px;
+  --radius-2xl: 28px;
+
+  --ease-bounce: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+html[data-tema="dark"] {
+  --glass-bg:     rgba(23, 26, 38, .72);
+  --glass-border: rgba(255, 255, 255, .08);
+  --shadow-float: 0 10px 30px -8px rgba(0, 0, 0, .55),
+                  0 4px 12px -4px rgba(0, 0, 0, .35);
+  --shadow-card:  0 6px 20px -6px rgba(0, 0, 0, .50),
+                  0 2px 6px -2px rgba(0, 0, 0, .30);
+  --shadow-pop:   0 18px 50px -12px rgba(0, 0, 0, .65);
+}
+
+/* ==========================================================================
+   2. Topbar glass dengan notch & gradient sheen
+   ========================================================================== */
+.topbar {
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset,
+              0 4px 18px -8px rgba(26, 29, 46, .10) !important;
+  min-height: calc(58px + env(safe-area-inset-top)) !important;
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+  gap: 10px !important;
+}
+.topbar::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 90px;
+  pointer-events: none;
+  background: radial-gradient(ellipse 70% 100% at 50% -40%,
+              color-mix(in srgb, var(--g-utama-1) 26%, transparent),
+              transparent 70%);
+  z-index: -1;
+}
+.topbar h1,
+.topbar-merek span {
+  font-weight: 750 !important;
+  letter-spacing: -0.02em;
+  background: linear-gradient(120deg, var(--ink) 30%,
+              color-mix(in srgb, var(--g-utama-1) 80%, var(--ink)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.topbar .btn,
+.topbar-lonceng {
+  background: color-mix(in srgb, var(--surface) 65%, transparent) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 13px !important;
+  color: var(--ink) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.topbar-lonceng:active,
+.topbar .btn:active {
+  transform: scale(.94);
+}
+.topbar-avatar {
+  box-shadow: 0 0 0 2px var(--surface),
+              0 0 0 4px color-mix(in srgb, var(--g-utama-1) 55%, transparent),
+              0 4px 14px rgba(88, 64, 239, .35) !important;
+}
+
+/* ==========================================================================
+   3. Tabbar modern — pill indikator + lift aktif
+   ========================================================================== */
+.tabbar {
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  border-top: 1px solid var(--glass-border) !important;
+  box-shadow: 0 -6px 24px -10px rgba(26, 29, 46, .20) !important;
+  padding-top: 6px !important;
+  padding-bottom: calc(6px + env(safe-area-inset-bottom)) !important;
+  min-height: calc(70px + env(safe-area-inset-bottom)) !important;
+  gap: 0 !important;
+}
+.tabbar a {
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 2px 2px !important;
+  border-radius: 16px !important;
+  position: relative;
+  transition: transform .25s var(--ease-bounce),
+              color .2s ease,
+              background .2s ease !important;
+}
+/* Lift ikon saat aktif — efek tombol mengambang ala iOS/Material */
+.tabbar a svg.ionicon {
+  transition: transform .25s var(--ease-bounce), color .2s ease !important;
+  padding: 6px;
+  border-radius: 14px;
+  background: transparent !important;
+}
+.tabbar a[aria-current] svg.ionicon {
+  transform: translateY(-4px) !important;
+  background: linear-gradient(135deg,
+              color-mix(in srgb, var(--g-utama-1) 16%, transparent),
+              color-mix(in srgb, var(--g-aksen-1) 14%, transparent)) !important;
+  box-shadow: 0 6px 16px -4px rgba(88, 64, 239, .45) !important;
+  color: var(--g-utama-1) !important;
+  fill: var(--g-utama-1) !important;
+}
+.tabbar a span {
+  font-size: 10.5px !important;
+  letter-spacing: .01em;
+}
+.tabbar a[aria-current] span {
+  color: var(--g-utama-1) !important;
+  font-weight: 750 !important;
+}
+html[data-tema="dark"] .tabbar a[aria-current] svg.ionicon {
+  color: #c4b5fd !important;
+  fill: #c4b5fd !important;
+  background: linear-gradient(135deg, rgba(123,106,245,.22), rgba(228,109,206,.18)) !important;
+}
+html[data-tema="dark"] .tabbar a[aria-current] span { color: #c4b5fd !important; }
+
+/* ==========================================================================
+   4. Panel / kartu berkedalaman
+   ========================================================================== */
+.panel {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.panel-kepala {
+  border-bottom: 1px solid var(--line) !important;
+  background: linear-gradient(180deg,
+              color-mix(in srgb, var(--g-utama-1) 5%, var(--surface)),
+              var(--surface)) !important;
+}
+.panel-kepala h2,
+.panel-kepala h3 {
+  font-weight: 750 !important;
+  letter-spacing: -0.02em;
+}
+.panel-kaki {
+  background: color-mix(in srgb, var(--surface-sub) 80%, transparent) !important;
+}
+
+/* deret-stat: kartu ringkasan lebih hidup */
+.deret-stat {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  gap: 10px !important;
+  overflow: visible !important;
+}
+.stat {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--shadow-card) !important;
+  padding: var(--s4) var(--s3) !important;
+  position: relative;
+  overflow: hidden;
+  transition: transform .18s ease, box-shadow .18s ease !important;
+}
+a.stat:hover {
+  background: var(--surface) !important;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-float) !important;
+  text-decoration: none;
+}
+.stat::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--g-utama-1), var(--g-aksen-1));
+  opacity: .85;
+}
+.stat--sorot::after {
+  background: linear-gradient(90deg, var(--g-hadir-1), var(--g-hadir-3));
+}
+.stat-nilai { font-weight: 760 !important; }
+
+/* ==========================================================================
+   5. Tombol bergradasi & tekan hidup
+   ========================================================================== */
+.btn {
+  border-radius: 14px !important;
+  font-weight: 680 !important;
+  letter-spacing: -.01em;
+  transition: transform .12s ease, box-shadow .18s ease,
+              background .15s ease, filter .15s ease !important;
+}
+.btn--utama,
+.btn--kuningan,
+.btn--pulang,
+.btn--masuk {
+  background-size: 160% 160% !important;
+  background-position: 0% 50% !important;
+  transition: background-position .35s ease, transform .12s ease,
+              box-shadow .18s ease, filter .15s ease !important;
+}
+.btn--utama,
+.btn--pulang {
+  background: linear-gradient(135deg,
+              var(--g-utama-1) 0%,
+              var(--g-utama-2) 55%,
+              color-mix(in srgb, var(--g-aksen-1) 65%, var(--g-utama-2)) 100%) !important;
+  box-shadow: 0 8px 22px -6px rgba(88, 64, 239, .55),
+              inset 0 1px 0 rgba(255, 255, 255, .25) !important;
+}
+.btn--utama:hover,
+.btn--pulang:hover {
+  background-position: 100% 50% !important;
+  box-shadow: 0 12px 30px -6px rgba(88, 64, 239, .65),
+              inset 0 1px 0 rgba(255, 255, 255, .3) !important;
+}
+.btn--masuk {
+  background: linear-gradient(135deg, var(--g-hadir-1), var(--g-hadir-3)) !important;
+  box-shadow: 0 8px 22px -6px rgba(22, 196, 127, .55),
+              inset 0 1px 0 rgba(255, 255, 255, .25) !important;
+}
+.btn--masuk:hover {
+  background-position: 100% 50% !important;
+  box-shadow: 0 12px 30px -6px rgba(22, 196, 127, .65) !important;
+}
+.btn--kuningan {
+  background: linear-gradient(135deg, var(--g-utama-1), var(--g-aksen-1)) !important;
+  box-shadow: 0 8px 22px -6px rgba(228, 109, 206, .45),
+              inset 0 1px 0 rgba(255, 255, 255, .25) !important;
+}
+.btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(.97) !important;
+}
+.btn--tinggi {
+  border-radius: var(--radius-xl) !important;
+  padding: var(--s4) var(--s3) !important;
+}
+.btn--tinggi .ikon { width: 26px !important; height: 26px !important; }
+
+/* ==========================================================================
+   6. Form input modern — floating feel, focus glow
+   ========================================================================== */
+.isian > label {
+  font-weight: 660 !important;
+  color: var(--ink-2) !important;
+}
+input[type=text], input[type=password], input[type=number], input[type=date],
+input[type=month], input[type=time], input[type=tel], input[type=email],
+input[type=file], select, textarea {
+  border-radius: 13px !important;
+  border: 1.5px solid var(--line-2) !important;
+  background: color-mix(in srgb, var(--surface-sub) 50%, var(--surface)) !important;
+  transition: border-color .18s ease, box-shadow .18s ease,
+              background .18s ease !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--g-utama-1) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--g-utama-1) 18%, transparent) !important;
+  background: var(--surface) !important;
+}
+html[data-tema="dark"] input,
+html[data-tema="dark"] select,
+html[data-tema="dark"] textarea {
+  background: var(--surface-sub) !important;
+}
+
+/* ==========================================================================
+   7. Jam-panel — mesh gradient + glow lebih kaya
+   ========================================================================== */
+.jam-panel {
+  border-radius: var(--radius-2xl) !important;
+  padding: var(--s6) var(--s4) var(--s5) !important;
+  box-shadow: 0 16px 40px -12px rgba(88, 64, 239, .55),
+              inset 0 1px 0 rgba(255, 255, 255, .18) !important;
+}
+.jam-panel:not(.jam-panel--foto) {
+  background:
+    radial-gradient(ellipse 80% 60% at 0% 0%, rgba(228, 109, 206, .55), transparent 55%),
+    radial-gradient(ellipse 70% 60% at 100% 100%, rgba(139, 92, 246, .65), transparent 50%),
+    radial-gradient(circle at 80% 10%, rgba(255, 255, 255, .18), transparent 40%),
+    linear-gradient(145deg, #2d1b69 0%, #5840ef 45%, #8b5cf6 100%) !important;
+}
+.clock {
+  font-size: 52px !important;
+  font-weight: 200 !important;
+  letter-spacing: -0.045em !important;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, .25) !important;
+}
+
+/* aksi-absen: tombol lebih tegak & berjarak */
+.aksi-absen { gap: 14px !important; margin-bottom: var(--s5) !important; }
+
+/* ==========================================================================
+   8. Banner admin-hero & profil-banner — lebih premium
+   ========================================================================== */
+.admin-hero {
+  border-radius: var(--radius-2xl) !important;
+  background:
+    radial-gradient(ellipse 80% 120% at 100% 0%, rgba(228, 109, 206, .45), transparent 55%),
+    radial-gradient(ellipse 70% 80% at 0% 100%, rgba(139, 92, 246, .55), transparent 50%),
+    linear-gradient(140deg, #2d1b69 0%, #5840ef 50%, #8b5cf6 100%) !important;
+  box-shadow: 0 18px 44px -12px rgba(88, 64, 239, .55),
+              inset 0 1px 0 rgba(255, 255, 255, .22) !important;
+}
+.admin-progress {
+  height: 10px !important;
+  background: rgba(255, 255, 255, .22) !important;
+  border-radius: 99px !important;
+}
+.admin-progress-bar {
+  background: linear-gradient(90deg, #fff, color-mix(in srgb, var(--g-aksen-2) 70%, #fff)) !important;
+  box-shadow: 0 0 12px rgba(255, 255, 255, .55) !important;
+}
+.profil-banner {
+  border-radius: var(--radius-2xl) !important;
+  box-shadow: 0 18px 44px -12px rgba(88, 64, 239, .55) !important;
+}
+
+/* ==========================================================================
+   9. Status chip, pesan, marquee
+   ========================================================================== */
+.status {
+  border-radius: 99px !important;
+  padding: 4px 11px !important;
+  font-weight: 680 !important;
+}
+.pesan {
+  border-radius: 16px !important;
+  border-left-width: 4px !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.marquee-peraturan {
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-card) !important;
+  background: color-mix(in srgb, var(--surface) 92%, transparent) !important;
+}
+
+/* ==========================================================================
+   10. Lembar (bottom sheet) & dialog
+   ========================================================================== */
+.lembar {
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0 !important;
+  box-shadow: 0 -16px 50px -12px rgba(26, 29, 46, .35) !important;
+}
+.lembar::before { width: 44px !important; height: 5px !important; }
+.dialog-app {
+  border-radius: 22px !important;
+  box-shadow: var(--shadow-pop) !important;
+}
+
+/* ==========================================================================
+   11. Drawer rail — lebih dalam & berstrata
+   ========================================================================== */
+.rail {
+  background:
+    radial-gradient(ellipse 60% 40% at 0% 0%, rgba(88, 64, 239, .35), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(228, 109, 206, .25), transparent 60%),
+    #14192a !important;
+}
+.rail-merek b { letter-spacing: -.02em; }
+.rail a.tautan {
+  border-radius: 13px !important;
+  margin: 2px 6px !important;
+  padding: 11px 12px !important;
+  transition: background .18s ease, transform .12s ease !important;
+}
+.rail a.tautan:active { transform: scale(.98); }
+.rail a.tautan[aria-current] {
+  background: linear-gradient(135deg,
+              rgba(88, 64, 239, .35),
+              rgba(228, 109, 206, .22)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12) !important;
+}
+
+/* ==========================================================================
+   12. Absen-row timeline — kartu tanggal lebih berani
+   ========================================================================== */
+.absen-tgl {
+  border-radius: 16px !important;
+  box-shadow: 0 4px 12px -4px rgba(67, 56, 202, .35) !important;
+  background: linear-gradient(145deg, #eef2ff, #e0e7ff) !important;
+}
+.absen-tgl--minggu {
+  background: linear-gradient(145deg, #fce7f3, #fbcfe8) !important;
+  color: #be185d !important;
+}
+html[data-tema="dark"] .absen-tgl {
+  background: linear-gradient(145deg, rgba(88,64,239,.25), rgba(139,92,246,.18)) !important;
+  color: #c4b5fd !important;
+}
+html[data-tema="dark"] .absen-tgl--minggu {
+  background: linear-gradient(145deg, rgba(219,39,119,.28), rgba(228,109,206,.18)) !important;
+  color: #f9a8d4 !important;
+}
+
+/* ==========================================================================
+   13. Page spinner — lingkaran gradasi, bukan hanya gambar
+   ========================================================================== */
+.page-spinner-box {
+  width: 88px !important;
+  height: 88px !important;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--g-utama-1), var(--g-aksen-1), var(--g-utama-2), var(--g-utama-1));
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 40px rgba(88, 64, 239, .45) !important;
+  animation: spin-logo .9s linear infinite !important;
+}
+.page-spinner-box img {
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 50%;
+  background: var(--surface);
+  padding: 6px;
+  animation: none !important;
+}
+
+/* ==========================================================================
+   14. HALAMAN MASUK — hero split + kartu melayang
+   ========================================================================== */
+
+.masuk-layar {
+  min-height: 100dvh !important;
+  display: block !important;
+  padding: 0 !important;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 0%, rgba(228, 109, 206, .55), transparent 55%),
+    radial-gradient(ellipse 70% 60% at 100% 100%, rgba(139, 92, 246, .65), transparent 55%),
+    radial-gradient(circle at 80% 10%, rgba(255, 255, 255, .14), transparent 40%),
+    linear-gradient(150deg, #1a0f4a 0%, #2d1b69 45%, #5840ef 100%) !important;
+  position: relative;
+  overflow: hidden;
+}
+/* butiran lembut di latar */
+.masuk-layar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, .08) 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, .06) 1px, transparent 1.5px),
+    radial-gradient(circle at 40% 80%, rgba(255, 255, 255, .05) 1px, transparent 1.5px);
+  background-size: 60px 60px, 80px 80px, 100px 100px;
+  pointer-events: none;
+  opacity: .6;
+}
+.masuk-layar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 38%;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .25));
+  pointer-events: none;
+}
+
+/* Hero bagian atas */
+.masuk-hero {
+  position: relative;
+  z-index: 2;
+  padding: calc(40px + env(safe-area-inset-top)) 28px 28px;
+  color: #fff;
+  text-align: center;
+}
+.masuk-hero-merek {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .15);
+  border: 1px solid rgba(255, 255, 255, .28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  margin-bottom: 22px;
+}
+.masuk-hero-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgba(255, 255, 255, .25);
+  padding: 2px;
+}
+.masuk-hero-judul {
+  font-size: clamp(28px, 8vw, 38px);
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  margin: 0 0 10px;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, .25);
+}
+.masuk-hero-sub {
+  font-size: 14.5px;
+  color: rgba(255, 255, 255, .86);
+  margin: 0 auto;
+  max-width: 30ch;
+  line-height: 1.5;
+}
+/* pita fitur kecil */
+.masuk-hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 20px;
+}
+.masuk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 650;
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .25);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.masuk-chip svg.ionicon { width: 14px; height: 14px; }
+
+/* Kartu formulir melayang di bawah hero */
+.masuk-kotak {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - 32px);
+  max-width: 420px;
+  margin: 0 auto calc(28px + env(safe-area-inset-bottom));
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--radius-2xl) !important;
+  padding: 26px 22px 24px !important;
+  box-shadow: var(--shadow-pop) !important;
+}
+html[data-tema="dark"] .masuk-kotak {
+  background: rgba(23, 26, 38, .82) !important;
+  border-color: rgba(255, 255, 255, .08) !important;
+}
+.masuk-kotak h1 {
+  display: none; /* judul sudah ada di hero */
+}
+.masuk-kotak .sub { display: none; }
+.masuk-cap { display: none; }
+
+.masuk-kotak .isian {
+  position: relative;
+  margin-bottom: 16px !important;
+}
+.masuk-kotak .isian > label {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  font-size: 14px;
+  color: var(--ink-3);
+  font-weight: 600;
+  pointer-events: none;
+  transition: top .18s ease, font-size .18s ease, color .18s ease;
+  background: transparent;
+  padding: 0 4px;
+}
+.masuk-kotak .isian input:focus + label,
+.masuk-kotak .isian input:not(:placeholder-shown) + label {
+  top: -8px;
+  left: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--g-utama-1);
+  background: var(--surface);
+  border-radius: 6px;
+}
+.masuk-kotak .isian input {
+  height: 54px;
+  padding: 18px 16px 8px !important;
+  border-radius: 15px !important;
+  background: var(--surface) !important;
+  border: 1.5px solid var(--line-2) !important;
+}
+.masuk-kotak .isian input:focus {
+  border-color: var(--g-utama-1) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--g-utama-1) 18%, transparent) !important;
+}
+.masuk-kotak .sandi-lihat {
+  right: 10px;
+  padding: 10px;
+  border-radius: 10px;
+}
+.masuk-kotak .sandi-lihat:active { background: var(--surface-sub); }
+
+/* Label sandi berada di dalam .sandi-bungkus (sebelum tombol lihat) —
+   posisi relatif terhadap input. Tombol lihat menonaktifkan pointer pada label. */
+.masuk-kotak .sandi-bungkus { position: relative; }
+.masuk-kotak .sandi-bungkus > label.sandi-label-melayang {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  font-size: 14px;
+  color: var(--ink-3);
+  font-weight: 600;
+  pointer-events: none;
+  transition: top .18s ease, font-size .18s ease, color .18s ease, background .15s ease;
+  background: transparent;
+  padding: 0 4px;
+  z-index: 2;
+}
+.masuk-kotak .sandi-bungkus > input:focus ~ label.sandi-label-melayang,
+.masuk-kotak .sandi-bungkus > input:not(:placeholder-shown) ~ label.sandi-label-melayang {
+  top: -8px;
+  left: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--g-utama-1);
+  background: var(--surface);
+  border-radius: 6px;
+}
+
+.masuk-kotak .btn--utama {
+  height: 54px !important;
+  font-size: 15.5px !important;
+  font-weight: 750 !important;
+  margin-top: 8px;
+  border-radius: 16px !important;
+}
+.masuk-kotak .pesan {
+  margin-bottom: 16px !important;
+}
+.masuk-kaki {
+  position: relative;
+  z-index: 2;
+  color: rgba(255, 255, 255, .8) !important;
+  text-align: center;
+  font-size: 12px;
+  margin: 0 0 20px;
+  line-height: 1.6;
+}
+.masuk-kaki a { color: #fff; font-weight: 650; }
+
+/* ==========================================================================
+   15. Misc — scrollbar halus, selection, focus
+   ========================================================================== */
+.isi::-webkit-scrollbar { width: 0; height: 0; }
+::selection {
+  background: color-mix(in srgb, var(--g-utama-1) 25%, transparent);
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .tabbar a, .tabbar a svg.ionicon, .stat, .rail a.tautan {
+    transition: none !important;
+  }
+  .tabbar a[aria-current] svg.ionicon { transform: none !important; }
+}
+
+/* ==========================================================================
+   16. Layar sangat sempit — tetap rapi
+   ========================================================================== */
+@media (max-width: 360px) {
+  .masuk-hero { padding: 28px 22px 22px; }
+  .masuk-kotak { padding: 22px 18px 20px !important; }
+  .clock { font-size: 44px !important; }
+}

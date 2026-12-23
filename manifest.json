@@ -1,0 +1,8 @@
+{
+  "id":"./","name":"AbsenKu","short_name":"AbsenKu",
+  "description":"Aplikasi absensi dan manajemen karyawan","lang":"id-ID",
+  "start_url":"./","scope":"./","display":"standalone",
+  "display_override":["standalone","minimal-ui"],"orientation":"portrait-primary",
+  "background_color":"#ffffff","theme_color":"#5738ee",
+  "icons":[{"src":"favicon.png","sizes":"any","type":"image/png","purpose":"any"},{"src":"dist/img/icon.png","sizes":"192x192","type":"image/png","purpose":"any"}]
+}
